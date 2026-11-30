@@ -85,7 +85,7 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
           song.songsinger.toLowerCase().contains(query);
 
       final matchesCategory = _selectedCategoryFilter == null ||
-          song.songcategory == _selectedCategoryFilter;
+          song.belongsToCategory(_selectedCategoryFilter!);
 
       return matchesQuery && matchesCategory;
     }).toList();

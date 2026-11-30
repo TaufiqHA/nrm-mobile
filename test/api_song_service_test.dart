@@ -402,4 +402,20 @@ void main() {
       );
     });
   });
+
+  test('song model matches additional category memberships', () {
+    final song = SongModel.fromJson({
+      'songid': 1,
+      'songtitle': 'Lagu Multi Kategori',
+      'songsinger': '1',
+      'songurl': 'https://example.com/lagu.mp3',
+      'songcategory': 1,
+      'category_ids': [1, 3],
+    });
+
+    expect(song.belongsToCategory(1), isTrue);
+    expect(song.belongsToCategory(3), isTrue);
+    expect(song.belongsToCategory(2), isFalse);
+    expect(song.categoryIds, containsAll([1, 3]));
+  });
 }

@@ -32,12 +32,14 @@ class MusicScreen extends StatefulWidget {
   final MusicService? musicService;
   final ApplicationService? applicationService;
   final bool isTestMode;
+  final int? initialCategoryFilter;
 
   const MusicScreen({
     super.key,
     this.musicService,
     this.applicationService,
     this.isTestMode = false,
+    this.initialCategoryFilter,
   });
 
   @override
@@ -133,7 +135,9 @@ class _MusicScreenState extends State<MusicScreen> {
     });
 
     try {
-      final result = await _musicService.getMusic();
+      final result = await _musicService.getMusic(
+        categoryId: widget.initialCategoryFilter,
+      );
       if (!mounted) return;
 
       final availableIds = result.map((item) => item.musicid).toSet();
@@ -162,7 +166,9 @@ class _MusicScreenState extends State<MusicScreen> {
   /// Dipakai oleh pull-to-refresh agar halaman dan pemutaran tidak berkedip.
   Future<void> _refreshMusic() async {
     try {
-      final result = await _musicService.getMusic();
+      final result = await _musicService.getMusic(
+        categoryId: widget.initialCategoryFilter,
+      );
       if (!mounted) return;
 
       final availableIds = result.map((item) => item.musicid).toSet();

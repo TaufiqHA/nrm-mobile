@@ -8,6 +8,7 @@ class MusicModel {
   final String? coverUrl;
   final String? streamUrl;
   final String? songlyric;
+  final int? songcategory;
   final bool isActive;
   final int sortOrder;
 
@@ -21,6 +22,7 @@ class MusicModel {
     this.coverUrl,
     this.streamUrl,
     this.songlyric,
+    this.songcategory,
     this.isActive = true,
     this.sortOrder = 0,
   });
@@ -36,6 +38,9 @@ class MusicModel {
       coverUrl: _nonEmpty(json['cover_url'] ?? json['coverUrl']),
       streamUrl: _nonEmpty(json['stream_url'] ?? json['streamUrl']),
       songlyric: _nonEmpty(json['songlyric'] ?? json['lyric']),
+      songcategory: _toNullableInt(
+        json['songcategory'] ?? json['songCategory'],
+      ),
       isActive: _parseBool(json['is_active'] ?? json['isActive']),
       sortOrder: _toInt(json['sort_order'] ?? json['sortOrder']),
     );

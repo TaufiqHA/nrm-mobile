@@ -25,13 +25,14 @@ class DummyMusicService implements MusicService {
           ];
 
   @override
-  Future<List<MusicModel>> getMusic({String? search}) async {
+  Future<List<MusicModel>> getMusic({String? search, int? categoryId}) async {
     final query = search?.trim().toLowerCase();
-    if (query == null || query.isEmpty) {
-      return List.unmodifiable(_music);
-    }
 
     return _music.where((item) {
+      if (categoryId != null && item.songcategory != categoryId) return false;
+
+      if (query == null || query.isEmpty) return true;
+
       return item.musictitle.toLowerCase().contains(query) ||
           (item.musicartist ?? '').toLowerCase().contains(query);
     }).toList();

@@ -5,8 +5,15 @@ class CategoryModel {
   /// nama, agar konsisten walau nama kategorinya diubah dari admin.
   static const int menuCategoryId = 1;
 
+  static const String layoutVideoLirik = 'video_lirik';
+  static const String layoutMusikLirik = 'musik_lirik';
+  static const String layoutLirik = 'lirik';
+
   final int songcategoryid;
   final String songcategoryname;
+
+  /// Layout yang dipakai saat kategori dibuka dari aplikasi.
+  final String menuLayout;
 
   /// Key ikon bawaan dari website admin (lihat `categoryIconCatalog`).
   final String? icon;
@@ -33,11 +40,16 @@ class CategoryModel {
   /// True bila kategori ini ditampilkan sebagai menu (Indonesia).
   bool get isMenuCategory => songcategoryid == menuCategoryId;
 
+  bool get isMusikLirikLayout => menuLayout == layoutMusikLirik;
+
+  bool get isLirikLayout => menuLayout == layoutLirik;
+
   CategoryModel({
     dynamic id,
     int? songcategoryid,
     dynamic name,
     String? songcategoryname,
+    String? menuLayout,
     String? icon,
     String? iconImage,
     String? iconUrl,
@@ -49,6 +61,7 @@ class CategoryModel {
            songcategoryid ??
            (id is int ? id : (int.tryParse(id?.toString() ?? '0') ?? 0)),
        songcategoryname = (songcategoryname ?? name ?? '').toString(),
+       menuLayout = _parseLayout(menuLayout),
        icon = _nonEmpty(icon),
        iconImage = _nonEmpty(iconImage),
        iconUrl = _nonEmpty(iconUrl);
@@ -56,6 +69,15 @@ class CategoryModel {
   static String? _nonEmpty(String? value) {
     final trimmed = value?.trim();
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+
+  static String _parseLayout(String? value) {
+    final normalized = value?.trim().toLowerCase();
+    if (normalized == layoutMusikLirik || normalized == layoutLirik) {
+      return normalized!;
+    }
+
+    return layoutVideoLirik;
   }
 
   /// Backend mengirim `is_active` sebagai boolean, tetapi tetap dukung
@@ -78,6 +100,7 @@ class CategoryModel {
     String? songcategoryname,
     dynamic id,
     dynamic name,
+    String? menuLayout,
     String? icon,
     String? iconImage,
     String? iconUrl,
@@ -96,6 +119,7 @@ class CategoryModel {
               : this.songcategoryid),
       songcategoryname:
           songcategoryname ?? (name?.toString() ?? this.songcategoryname),
+      menuLayout: menuLayout ?? this.menuLayout,
       icon: icon ?? this.icon,
       iconImage: iconImage ?? this.iconImage,
       iconUrl: iconUrl ?? this.iconUrl,
@@ -150,6 +174,7 @@ class CategoryModel {
     return CategoryModel(
       songcategoryid: parsedId,
       songcategoryname: parsedName,
+      menuLayout: (json['menu_layout'] ?? json['menuLayout'])?.toString(),
       icon: (json['icon'] ?? json['iconKey'])?.toString(),
       iconImage: (json['icon_image'] ?? json['iconImage'])?.toString(),
       iconUrl: (json['icon_url'] ?? json['iconUrl'])?.toString(),
@@ -172,6 +197,7 @@ class CategoryModel {
     return {
       'songcategoryid': songcategoryid,
       'songcategoryname': songcategoryname,
+      'menu_layout': menuLayout,
       'icon': icon,
       'icon_image': iconImage,
       'icon_url': iconUrl,

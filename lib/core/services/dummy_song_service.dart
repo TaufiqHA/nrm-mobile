@@ -88,7 +88,7 @@ class DummySongService implements SongService {
     }
 
     if (categoryId != null) {
-      result = result.where((s) => s.songcategory == categoryId).toList();
+      result = result.where((s) => s.belongsToCategory(categoryId)).toList();
     }
 
     return result;
