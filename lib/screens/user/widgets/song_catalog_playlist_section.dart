@@ -73,7 +73,7 @@ class _SongCatalogPlaylistSectionState extends State<SongCatalogPlaylistSection>
   List<SongModel> get _filteredSongs {
     final matches = widget.songs.where((song) {
       return _selectedCategory == null ||
-          song.songcategory == _selectedCategory;
+          song.belongsToCategory(_selectedCategory!);
     }).toList();
     sortSongsByNumber(matches);
     return matches;

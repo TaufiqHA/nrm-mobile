@@ -572,12 +572,14 @@ class _UserMainLayoutState extends State<UserMainLayout>
             final visibleSongs = songLoadFailed
                 ? _allSongs
                       .where(
-                        (song) => activeCategoryIds.contains(song.songcategory),
+                        (song) =>
+                            song.belongsToAnyCategory(activeCategoryIds),
                       )
                       .toList()
                 : songs
                       .where(
-                        (song) => activeCategoryIds.contains(song.songcategory),
+                        (song) =>
+                            song.belongsToAnyCategory(activeCategoryIds),
                       )
                       .toList();
             _allSongs = visibleSongs;

@@ -20,6 +20,9 @@ class SongModel {
   final DateTime? updatedAt;
   final CategoryModel? category;
 
+  /// Semua kategori yang memuat lagu ini.
+  final List<int> categoryIds;
+
   const SongModel({
     required this.songid,
     required this.songtitle,
@@ -34,7 +37,18 @@ class SongModel {
     this.createdAt,
     this.updatedAt,
     this.category,
+    this.categoryIds = const [],
   });
+
+  /// True bila lagu termasuk kategori utama atau kategori tambahan.
+  bool belongsToCategory(int categoryId) {
+    return songcategory == categoryId || categoryIds.contains(categoryId);
+  }
+
+  /// True bila lagu termasuk salah satu kategori yang diberikan.
+  bool belongsToAnyCategory(Iterable<int> categoryIds) {
+    return categoryIds.any(belongsToCategory);
+  }
 
   /// Nomor lagu disimpan pada kolom `songsinger` sebagai angka murni.
   /// Mengembalikan null untuk nilai non-numerik (mis. nama penyanyi).
@@ -57,6 +71,7 @@ class SongModel {
     DateTime? createdAt,
     DateTime? updatedAt,
     CategoryModel? category,
+    List<int>? categoryIds,
   }) {
     return SongModel(
       songid: songid ?? this.songid,
@@ -72,6 +87,7 @@ class SongModel {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       category: category ?? this.category,
+      categoryIds: categoryIds ?? this.categoryIds,
     );
   }
 
@@ -93,6 +109,33 @@ class SongModel {
       parsedUpdatedAt = DateTime.tryParse(json['updated_at'].toString());
     }
 
+    final primaryCategoryId = json['songcategory'] is int
+        ? json['songcategory'] as int
+        : int.tryParse(json['songcategory']?.toString() ?? '1') ?? 1;
+    final parsedCategoryIds = <int>{primaryCategoryId};
+
+    final rawCategoryIds = json['category_ids'];
+    if (rawCategoryIds is List) {
+      for (final value in rawCategoryIds) {
+        final categoryId = value is int
+            ? value
+            : int.tryParse(value?.toString() ?? '');
+        if (categoryId != null) parsedCategoryIds.add(categoryId);
+      }
+    }
+
+    final rawCategories = json['categories'];
+    if (rawCategories is List) {
+      for (final value in rawCategories) {
+        if (value is Map) {
+          final categoryId = value['songcategoryid'] is int
+              ? value['songcategoryid'] as int
+              : int.tryParse(value['songcategoryid']?.toString() ?? '');
+          if (categoryId != null) parsedCategoryIds.add(categoryId);
+        }
+      }
+    }
+
     return SongModel(
       songid: json['songid'] is int
           ? json['songid'] as int
@@ -107,15 +150,14 @@ class SongModel {
       songvideourl: (json['songvideourl']?.toString().trim().isEmpty ?? true)
           ? null
           : json['songvideourl'].toString().trim(),
-      songcategory: json['songcategory'] is int
-          ? json['songcategory'] as int
-          : int.tryParse(json['songcategory']?.toString() ?? '1') ?? 1,
+      songcategory: primaryCategoryId,
       songlyric: (json['songlyric'] ?? json['lyric']) as String?,
       songnada: json['songnada'] as String?,
       songduration: json['songduration'] as String?,
       createdAt: parsedCreatedAt,
       updatedAt: parsedUpdatedAt,
       category: parsedCategory,
+      categoryIds: parsedCategoryIds.toList(growable: false),
     );
   }
 
@@ -128,6 +170,7 @@ class SongModel {
       'songyoutubeurl': songyoutubeurl,
       'songvideourl': songvideourl,
       'songcategory': songcategory,
+      'category_ids': categoryIds,
       'songlyric': songlyric,
       'songnada': songnada,
       'songduration': songduration,

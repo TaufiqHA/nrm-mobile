@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:karaoke_app/core/services/dummy_application_service.dart';
 import 'package:karaoke_app/core/services/dummy_category_service.dart';
+import 'package:karaoke_app/core/services/dummy_music_service.dart';
 import 'package:karaoke_app/core/services/dummy_song_service.dart';
+import 'package:karaoke_app/models/music_model.dart';
 import 'package:karaoke_app/screens/login_screen.dart';
+import 'package:karaoke_app/screens/music/music_screen.dart';
 import 'package:karaoke_app/models/category_model.dart';
 import 'package:karaoke_app/models/display_mode.dart';
 import 'package:karaoke_app/models/song_model.dart';
@@ -501,9 +505,7 @@ void main() {
       expect(find.text(category.name), findsOneWidget);
     }
 
-    double topOf(String key) => tester
-        .getTopLeft(find.byKey(ValueKey(key)))
-        .dy;
+    double topOf(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
 
     // Dua menu + kategori pertama mengisi baris pertama (3 item per baris).
     expect(topOf('landing_menu_music'), topOf('landing_mode_text_only'));
@@ -512,32 +514,38 @@ void main() {
     // Sisa kategori melanjutkan di baris berikutnya, tetap 3 per baris.
     expect(topOf('landing_category_3'), topOf('landing_category_4'));
     expect(topOf('landing_category_4'), topOf('landing_category_5'));
-    expect(topOf('landing_category_3'), greaterThan(topOf('landing_category_2')));
-  });
-
-  testWidgets('Kategori menu id 1 tetap di barisan menu walau namanya berbeda', (
-    WidgetTester tester,
-  ) async {
-    final categories = [
-      CategoryModel(songcategoryid: 1, songcategoryname: 'Nama Bebas'),
-      CategoryModel(songcategoryid: 2, songcategoryname: 'Natal'),
-    ];
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: LoginScreen(categoryService: DummyCategoryService(categories)),
-      ),
+    expect(
+      topOf('landing_category_3'),
+      greaterThan(topOf('landing_category_2')),
     );
-    await tester.pumpAndSettle();
-
-    double topOf(String key) => tester
-        .getTopLeft(find.byKey(ValueKey(key)))
-        .dy;
-
-    expect(topOf('landing_category_1'), topOf('landing_menu_music'));
-    expect(topOf('landing_mode_text_only'), topOf('landing_menu_music'));
-    expect(topOf('landing_category_2'), greaterThan(topOf('landing_category_1')));
   });
+
+  testWidgets(
+    'Kategori menu id 1 tetap di barisan menu walau namanya berbeda',
+    (WidgetTester tester) async {
+      final categories = [
+        CategoryModel(songcategoryid: 1, songcategoryname: 'Nama Bebas'),
+        CategoryModel(songcategoryid: 2, songcategoryname: 'Natal'),
+      ];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LoginScreen(categoryService: DummyCategoryService(categories)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      double topOf(String key) =>
+          tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+
+      expect(topOf('landing_category_1'), topOf('landing_menu_music'));
+      expect(topOf('landing_mode_text_only'), topOf('landing_menu_music'));
+      expect(
+        topOf('landing_category_2'),
+        greaterThan(topOf('landing_category_1')),
+      );
+    },
+  );
 
   testWidgets('Baris ikon kategori aman di layar ponsel kecil', (
     WidgetTester tester,
@@ -687,6 +695,47 @@ void main() {
     expect(find.text('Nada'), findsNothing);
   });
 
+  testWidgets('UserMainLayout menampilkan lagu anggota kategori tambahan', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final songs = [
+      const SongModel(
+        songid: 1,
+        songtitle: 'Lagu Anggota Kategori',
+        songsinger: '1',
+        songurl: 'https://example.com/anggota.mp3',
+        songcategory: 9,
+        categoryIds: [2],
+      ),
+      const SongModel(
+        songid: 2,
+        songtitle: 'Lagu Kategori Lain',
+        songsinger: '2',
+        songurl: 'https://example.com/lain.mp3',
+        songcategory: 3,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: UserMainLayout(
+          songService: DummySongService(songs),
+          categoryService: DummyCategoryService(),
+          isTestMode: true,
+          initialCategoryFilter: 2,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lagu Anggota Kategori'), findsOneWidget);
+    expect(find.text('Lagu Kategori Lain'), findsNothing);
+  });
+
   testWidgets('UserMainLayout mengurutkan lagu berdasarkan nomor lagu', (
     WidgetTester tester,
   ) async {
@@ -798,6 +847,80 @@ void main() {
       expect(layout.initialDisplayMode, DisplayMode.normal);
     },
   );
+
+  testWidgets('Kategori layout musik membuka MusicScreen dengan filter', (
+    WidgetTester tester,
+  ) async {
+    final categories = [
+      CategoryModel(songcategoryid: 1, songcategoryname: 'Menu Indonesia'),
+      CategoryModel(
+        songcategoryid: 2,
+        songcategoryname: 'Musik Khusus',
+        menuLayout: CategoryModel.layoutMusikLirik,
+      ),
+    ];
+    final music = [
+      const MusicModel(
+        musicid: 1,
+        musictitle: 'Musik Kategori Dua',
+        musicfileid: 'drive-1',
+        songcategory: 2,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(
+          categoryService: DummyCategoryService(categories),
+          applicationService: DummyApplicationService(),
+          musicService: DummyMusicService(music),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('landing_category_2')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('landing_category_2')));
+    await tester.pumpAndSettle();
+
+    final screen = tester.widget<MusicScreen>(find.byType(MusicScreen));
+    expect(screen.initialCategoryFilter, 2);
+    expect(find.text('Musik Kategori Dua'), findsWidgets);
+  });
+
+  testWidgets('Kategori layout lirik membuka mode teks dengan filter', (
+    WidgetTester tester,
+  ) async {
+    final categories = [
+      CategoryModel(songcategoryid: 1, songcategoryname: 'Menu Indonesia'),
+      CategoryModel(
+        songcategoryid: 2,
+        songcategoryname: 'Lirik Khusus',
+        menuLayout: CategoryModel.layoutLirik,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(categoryService: DummyCategoryService(categories)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('landing_category_2')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('landing_category_2')));
+    await tester.pumpAndSettle();
+
+    final layout = tester.widget<UserMainLayout>(find.byType(UserMainLayout));
+    expect(layout.initialCategoryFilter, 2);
+    expect(layout.initialDisplayMode, DisplayMode.textOnly);
+  });
 
   testWidgets('LoginScreen Hanya Lirik langsung membuka mode teks', (
     WidgetTester tester,
@@ -1468,14 +1591,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const ValueKey('landing_category_1')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('landing_category_2')),
-      findsNothing,
-    );
+    expect(find.byKey(const ValueKey('landing_category_1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('landing_category_2')), findsNothing);
     expect(find.text('Kategori Nonaktif'), findsNothing);
   });
 

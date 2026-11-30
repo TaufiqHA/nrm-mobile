@@ -4,6 +4,7 @@ import '../core/services/api_application_service.dart';
 import '../core/services/api_category_service.dart';
 import '../core/services/application_service.dart';
 import '../core/services/category_service.dart';
+import '../core/services/music_service.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/category_icon_helper.dart';
 import '../models/application_model.dart';
@@ -20,12 +21,14 @@ class LoginScreen extends StatefulWidget {
   final dynamic authService;
   final CategoryService? categoryService;
   final ApplicationService? applicationService;
+  final MusicService? musicService;
 
   const LoginScreen({
     super.key,
     this.authService,
     this.categoryService,
     this.applicationService,
+    this.musicService,
   });
 
   @override
@@ -129,11 +132,14 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _openMusic(BuildContext context) {
+  void _openMusic(BuildContext context, {int? categoryId}) {
     Navigator.of(context).push(
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const MusicScreen(),
+        pageBuilder: (context, animation, secondaryAnimation) => MusicScreen(
+          musicService: widget.musicService,
+          applicationService: widget.applicationService,
+          initialCategoryFilter: categoryId,
+        ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -366,7 +372,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final indonesiaIndex = _categories.indexWhere(
       (category) => category.isMenuCategory,
     );
-    final showIndonesiaMenu = indonesiaIndex >= 0 &&
+    final showIndonesiaMenu =
+        indonesiaIndex >= 0 &&
         _isCategoryMenuVisible(_categories[indonesiaIndex]);
 
     final menuTiles = <Widget>[
@@ -397,16 +404,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final categoryTiles = <Widget>[
       for (var index = 0; index < _categories.length; index++)
-        if (index != indonesiaIndex && _isCategoryMenuVisible(_categories[index]))
+        if (index != indonesiaIndex &&
+            _isCategoryMenuVisible(_categories[index]))
           _buildCategoryTile(context, index),
     ];
 
     // Menu mengisi baris lebih dulu, lalu kategori melanjutkan di baris yang
     // sama bila masih ada slot kosong. Semuanya dalam satu grid 3 kolom.
-    final allTiles = <Widget>[
-      ...menuTiles,
-      ...categoryTiles,
-    ];
+    final allTiles = <Widget>[...menuTiles, ...categoryTiles];
 
     if (allTiles.isEmpty) {
       return const SizedBox.shrink();
@@ -422,9 +427,9 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (context, constraints) {
         const spacing = 12.0;
         const columns = 3;
-        final itemWidth = ((constraints.maxWidth - spacing * (columns - 1)) /
-                columns)
-            .floorToDouble();
+        final itemWidth =
+            ((constraints.maxWidth - spacing * (columns - 1)) / columns)
+                .floorToDouble();
 
         return Wrap(
           spacing: spacing,
@@ -457,7 +462,20 @@ class _LoginScreenState extends State<LoginScreen> {
       selected: false,
       labelMaxLines: 4,
       onTap: () {
-        _navigateToMain(context, categoryId: category.songcategoryid);
+        final categoryId = category.songcategoryid;
+
+        if (category.isMusikLirikLayout) {
+          _openMusic(context, categoryId: categoryId);
+          return;
+        }
+
+        _navigateToMain(
+          context,
+          categoryId: categoryId,
+          displayMode: category.isLirikLayout
+              ? DisplayMode.textOnly
+              : DisplayMode.normal,
+        );
       },
     );
   }

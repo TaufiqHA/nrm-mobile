@@ -86,7 +86,7 @@ class _SongSearchModalState extends State<SongSearchModal> {
           song.songsinger.toLowerCase().contains(query);
 
       final matchesCategory = _selectedCategory == null ||
-          song.songcategory == _selectedCategory;
+          song.belongsToCategory(_selectedCategory!);
 
       return matchesQuery && matchesCategory;
     }).toList();

@@ -26,9 +26,13 @@ class _CountingMusicService implements MusicService {
   int calls = 0;
 
   @override
-  Future<List<MusicModel>> getMusic({String? search}) async {
+  Future<List<MusicModel>> getMusic({String? search, int? categoryId}) async {
     calls++;
-    return List.unmodifiable(_music);
+    return List.unmodifiable(
+      categoryId == null
+          ? _music
+          : _music.where((item) => item.songcategory == categoryId).toList(),
+    );
   }
 }
 

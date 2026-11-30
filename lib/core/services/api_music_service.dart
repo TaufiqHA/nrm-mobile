@@ -31,11 +31,14 @@ class ApiMusicService implements MusicService {
   }
 
   @override
-  Future<List<MusicModel>> getMusic({String? search}) async {
+  Future<List<MusicModel>> getMusic({String? search, int? categoryId}) async {
     final query = search?.trim();
-    final queryString = (query != null && query.isNotEmpty)
-        ? '?search=${Uri.encodeComponent(query)}'
-        : '';
+    final params = <String>[
+      if (query != null && query.isNotEmpty)
+        'search=${Uri.encodeComponent(query)}',
+      if (categoryId != null) 'songcategory=$categoryId',
+    ];
+    final queryString = params.isEmpty ? '' : '?${params.join('&')}';
     final url = Uri.parse('$baseUrl/music$queryString');
 
     try {

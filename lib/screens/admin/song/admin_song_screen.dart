@@ -144,7 +144,7 @@ class _AdminSongScreenState extends State<AdminSongScreen> {
             song.songsinger.toLowerCase().contains(query);
 
         final matchCategory = _selectedCategoryFilter == null ||
-            song.songcategory == _selectedCategoryFilter;
+            song.belongsToCategory(_selectedCategoryFilter!);
 
         return matchQuery && matchCategory;
       }).toList();
