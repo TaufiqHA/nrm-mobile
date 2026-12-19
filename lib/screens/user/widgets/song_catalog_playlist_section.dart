@@ -640,16 +640,18 @@ class _SongCatalogPlaylistSectionState extends State<SongCatalogPlaylistSection>
                       color: isCurrent ? AppColors.accentCyan : Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 1),
-                  Text(
-                    song.songsinger,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF8EA9C7),
+                  if (song.songsinger.trim().isNotEmpty) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      song.songsinger,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF8EA9C7),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -723,16 +725,18 @@ class _SongCatalogPlaylistSectionState extends State<SongCatalogPlaylistSection>
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 1),
-                Text(
-                  song.songsinger,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF8EA9C7),
+                if (song.songsinger.trim().isNotEmpty) ...[
+                  const SizedBox(height: 1),
+                  Text(
+                    song.songsinger,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF8EA9C7),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

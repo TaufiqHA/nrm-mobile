@@ -12,6 +12,11 @@ class SongModel {
   /// URL video MP4 hasil unduhan backend. Null untuk lagu lama yang belum
   /// memiliki media tersimpan.
   final String? songvideourl;
+
+  /// Media khusus kategori Musik Lirik Not (terpisah dari Musik Lirik).
+  final String? songyoutubeurlNot;
+  final String? songvideourlNot;
+  final String? songurlNot;
   final int songcategory;
   final String? songlyric;
   final String? songnada;
@@ -30,6 +35,9 @@ class SongModel {
     required this.songurl,
     this.songyoutubeurl,
     this.songvideourl,
+    this.songyoutubeurlNot,
+    this.songvideourlNot,
+    this.songurlNot,
     required this.songcategory,
     this.songlyric,
     this.songnada,
@@ -57,6 +65,39 @@ class SongModel {
   /// Lagu sudah memiliki video MP4 tersimpan di storage backend.
   bool get hasVideo => songvideourl != null && songvideourl!.trim().isNotEmpty;
 
+  /// True bila lagu memiliki link/ media Musik Lirik Not sendiri.
+  bool get hasMusikLirikNotMedia =>
+      (songyoutubeurlNot?.trim().isNotEmpty ?? false) ||
+      (songurlNot?.trim().isNotEmpty ?? false);
+
+  /// Versi lagu yang memakai media Musik Lirik Not untuk diputar dari
+  /// kategori Buku Merah (Musik Lirik Not).
+  SongModel asMusikLirikNotVersion() {
+    if (!hasMusikLirikNotMedia) return this;
+
+    return SongModel(
+      songid: songid,
+      songtitle: songtitle,
+      songsinger: songsinger,
+      songurl: songurlNot?.trim().isNotEmpty == true
+          ? songurlNot!.trim()
+          : songyoutubeurlNot!.trim(),
+      songyoutubeurl: songyoutubeurlNot,
+      songvideourl: songvideourlNot,
+      songyoutubeurlNot: songyoutubeurlNot,
+      songvideourlNot: songvideourlNot,
+      songurlNot: songurlNot,
+      songcategory: songcategory,
+      songlyric: songlyric,
+      songnada: songnada,
+      songduration: songduration,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      category: category,
+      categoryIds: categoryIds,
+    );
+  }
+
   SongModel copyWith({
     int? songid,
     String? songtitle,
@@ -64,6 +105,9 @@ class SongModel {
     String? songurl,
     String? songyoutubeurl,
     String? songvideourl,
+    String? songyoutubeurlNot,
+    String? songvideourlNot,
+    String? songurlNot,
     int? songcategory,
     String? songlyric,
     String? songnada,
@@ -80,6 +124,9 @@ class SongModel {
       songurl: songurl ?? this.songurl,
       songyoutubeurl: songyoutubeurl ?? this.songyoutubeurl,
       songvideourl: songvideourl ?? this.songvideourl,
+      songyoutubeurlNot: songyoutubeurlNot ?? this.songyoutubeurlNot,
+      songvideourlNot: songvideourlNot ?? this.songvideourlNot,
+      songurlNot: songurlNot ?? this.songurlNot,
       songcategory: songcategory ?? this.songcategory,
       songlyric: songlyric ?? this.songlyric,
       songnada: songnada ?? this.songnada,
@@ -150,6 +197,17 @@ class SongModel {
       songvideourl: (json['songvideourl']?.toString().trim().isEmpty ?? true)
           ? null
           : json['songvideourl'].toString().trim(),
+      songyoutubeurlNot:
+          (json['songyoutubeurl_not']?.toString().trim().isEmpty ?? true)
+          ? null
+          : json['songyoutubeurl_not'].toString().trim(),
+      songvideourlNot:
+          (json['songvideourl_not']?.toString().trim().isEmpty ?? true)
+          ? null
+          : json['songvideourl_not'].toString().trim(),
+      songurlNot: (json['songurl_not']?.toString().trim().isEmpty ?? true)
+          ? null
+          : json['songurl_not'].toString().trim(),
       songcategory: primaryCategoryId,
       songlyric: (json['songlyric'] ?? json['lyric']) as String?,
       songnada: json['songnada'] as String?,
@@ -169,6 +227,9 @@ class SongModel {
       'songurl': songurl,
       'songyoutubeurl': songyoutubeurl,
       'songvideourl': songvideourl,
+      'songyoutubeurl_not': songyoutubeurlNot,
+      'songvideourl_not': songvideourlNot,
+      'songurl_not': songurlNot,
       'songcategory': songcategory,
       'category_ids': categoryIds,
       'songlyric': songlyric,

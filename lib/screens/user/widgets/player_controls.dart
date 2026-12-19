@@ -169,7 +169,7 @@ class _PlayerControlsState extends State<PlayerControls> {
                         color: Colors.white,
                       ),
                     ),
-                    if (song != null) ...[
+                    if (song != null && song.songsinger.trim().isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
                         song.songsinger,
@@ -415,7 +415,9 @@ class _PlayerControlsState extends State<PlayerControls> {
             Expanded(
               child: Text(
                 song != null
-                    ? '${song.songsinger} • ${song.songtitle}'
+                    ? (song.songsinger.trim().isEmpty
+                          ? song.songtitle
+                          : '${song.songsinger} • ${song.songtitle}')
                     : 'Player',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

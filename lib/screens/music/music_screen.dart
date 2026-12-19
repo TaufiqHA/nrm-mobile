@@ -123,9 +123,18 @@ class _MusicScreenState extends State<MusicScreen> {
 
   void _handlePlayerError(String message) {
     if (!mounted) return;
+    final detail = message.trim();
     setState(() {
-      _playbackError = 'Musik tidak dapat diputar. Periksa koneksi Anda.';
+      _playbackError = detail.isEmpty
+          ? 'Musik tidak dapat diputar. Periksa koneksi Anda.'
+          : 'Musik tidak dapat diputar: $detail';
     });
+  }
+
+  Future<void> _retryPlayback() async {
+    final current = _current;
+    if (current == null) return;
+    await _playMusic(current);
   }
 
   Future<void> _loadMusic() async {
@@ -251,7 +260,8 @@ class _MusicScreenState extends State<MusicScreen> {
 
     if (!loaded) {
       setState(() {
-        _playbackError = 'Musik tidak dapat diputar. Periksa koneksi Anda.';
+        _playbackError ??=
+            'Musik tidak dapat diputar. Periksa koneksi Anda ($url).';
       });
       return;
     }
@@ -639,6 +649,7 @@ class _MusicScreenState extends State<MusicScreen> {
                         music: _current,
                         isPlaying: _player.playingNotifier.value,
                         errorMessage: _playbackError,
+                        onRetry: _retryPlayback,
                         hasLyrics: _currentHasLyrics,
                         onToggleLyrics: _current == null ? null : _toggleLyrics,
                       ),

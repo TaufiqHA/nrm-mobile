@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/song_sort_helper.dart';
 import '../../../models/song_model.dart';
@@ -81,11 +82,13 @@ class _SongSearchModalState extends State<SongSearchModal> {
   List<SongModel> get _filteredSongs {
     final query = _searchController.text.trim().toLowerCase();
     final matches = widget.songs.where((song) {
-      final matchesQuery = query.isEmpty ||
+      final matchesQuery =
+          query.isEmpty ||
           song.songtitle.toLowerCase().contains(query) ||
           song.songsinger.toLowerCase().contains(query);
 
-      final matchesCategory = _selectedCategory == null ||
+      final matchesCategory =
+          _selectedCategory == null ||
           song.belongsToCategory(_selectedCategory!);
 
       return matchesQuery && matchesCategory;
@@ -126,11 +129,7 @@ class _SongSearchModalState extends State<SongSearchModal> {
         color: Color(0xFF0F172A),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 20,
-            spreadRadius: 2,
-          ),
+          BoxShadow(color: Colors.black54, blurRadius: 20, spreadRadius: 2),
         ],
       ),
       child: Column(
@@ -256,10 +255,7 @@ class _SongSearchModalState extends State<SongSearchModal> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
               '${filtered.length} lagu ditemukan',
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textMuted,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
           ),
 
@@ -277,39 +273,39 @@ class _SongSearchModalState extends State<SongSearchModal> {
                     ),
                   )
                 : filtered.isEmpty
-                    ? const Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.music_off_rounded,
-                              size: 48,
-                              color: AppColors.textMuted,
-                            ),
-                            SizedBox(height: 10),
-                            Text(
-                              'Tidak ada lagu yang cocok',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
+                ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.music_off_rounded,
+                          size: 48,
+                          color: AppColors.textMuted,
                         ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-                        itemCount: filtered.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final song = filtered[index];
-                          return _buildResultCard(
-                            song,
-                            _queuedSongIds.contains(song.songid),
-                          );
-                        },
-                      ),
+                        SizedBox(height: 10),
+                        Text(
+                          'Tidak ada lagu yang cocok',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+                    itemCount: filtered.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final song = filtered[index];
+                      return _buildResultCard(
+                        song,
+                        _queuedSongIds.contains(song.songid),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -347,7 +343,9 @@ class _SongSearchModalState extends State<SongSearchModal> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    song.songsinger,
+                    song.songNumber != null
+                        ? 'No. ${song.songNumber}'
+                        : song.songsinger,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

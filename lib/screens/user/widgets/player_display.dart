@@ -11,6 +11,10 @@ import 'youtube_video_player.dart';
 
 /// Panggung Karaoke Cinema Terbuka (Tanpa Card Box Sempit & Tanpa Visualizer).
 class PlayerDisplay extends StatelessWidget {
+  /// Ukuran panggung mengikuti kategori utama (4:3) agar semua kategori sama
+  /// dan tidak berubah saat video memiliki rasio berbeda.
+  static const double fixedAspectRatio = 4 / 3;
+
   final SongModel? song;
   final bool isPlaying;
   final Duration currentPosition;
@@ -60,7 +64,9 @@ class PlayerDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final videoId = YoutubeHelper.extractVideoId(song?.songurl);
+    final videoId =
+        YoutubeHelper.extractVideoId(song?.songyoutubeurl) ??
+        YoutubeHelper.extractVideoId(song?.songurl);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -68,9 +74,7 @@ class PlayerDisplay extends StatelessWidget {
             constraints.maxWidth < 450 || constraints.maxHeight < 250;
 
         return AspectRatio(
-          // Ikuti rasio video asli agar tidak ada letterbox dan panggung bisa
-          // memakai ruang vertikal yang tersedia.
-          aspectRatio: mediaController?.videoAspectRatio ?? (16 / 9),
+          aspectRatio: fixedAspectRatio,
           child: Stack(
             children: [
               // 1. Main Stage Area (Video tersimpan, YouTube fallback, atau standby)

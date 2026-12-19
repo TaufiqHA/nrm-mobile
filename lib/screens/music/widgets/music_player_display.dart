@@ -9,6 +9,7 @@ class MusicPlayerDisplay extends StatelessWidget {
   final MusicModel? music;
   final bool isPlaying;
   final String? errorMessage;
+  final VoidCallback? onRetry;
   final bool hasLyrics;
   final VoidCallback? onToggleLyrics;
 
@@ -17,6 +18,7 @@ class MusicPlayerDisplay extends StatelessWidget {
     this.music,
     this.isPlaying = false,
     this.errorMessage,
+    this.onRetry,
     this.hasLyrics = false,
     this.onToggleLyrics,
   });
@@ -123,13 +125,37 @@ class MusicPlayerDisplay extends StatelessWidget {
                               const SizedBox(height: 6),
                               Text(
                                 errorMessage!,
-                                maxLines: 2,
+                                maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: AppColors.error,
                                 ),
                               ),
+                              if (onRetry != null) ...[
+                                const SizedBox(height: 4),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton.icon(
+                                    onPressed: onRetry,
+                                    icon: const Icon(
+                                      Icons.refresh_rounded,
+                                      size: 16,
+                                    ),
+                                    label: const Text('Coba lagi'),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: AppColors.accentCyan,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                        vertical: 2,
+                                      ),
+                                      minimumSize: const Size(0, 28),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ],
                         ),

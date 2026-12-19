@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/services/api_application_service.dart';
@@ -14,7 +16,6 @@ import '../services/ad_manager.dart';
 import '../widgets/ad_popup.dart';
 import '../widgets/ad_slot_view.dart';
 import 'user/user_main_layout.dart';
-import 'music/music_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   /// Parameter authService dipertahankan untuk kompatibilitas dengan caller lama
@@ -35,7 +36,7 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
   late final CategoryService _categoryService;
   late final ApplicationService _applicationService;
   List<CategoryModel> _categories = [];
@@ -43,6 +44,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _categoryLoadFailed = false;
   bool _homeAdShown = false;
   ApplicationModel? _appConfig;
+  Timer? _categoryRefreshTimer;
+  bool _appIsResumed = true;
+  bool _isRefreshingCategories = false;
 
   // Slot banner halaman utama yang sudah ditutup pengguna pada sesi ini.
   bool _homeTopAdClosed = false;
@@ -51,10 +55,37 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _categoryService = widget.categoryService ?? ApiCategoryService();
     _applicationService = widget.applicationService ?? ApiApplicationService();
     _loadCategories();
     _loadAppConfig();
+    _startCategoryRefreshTimer();
+  }
+
+  void _startCategoryRefreshTimer() {
+    _categoryRefreshTimer?.cancel();
+    _categoryRefreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (_appIsResumed && mounted) {
+        _loadCategories(silent: true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _categoryRefreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appIsResumed = state == AppLifecycleState.resumed;
+    if (_appIsResumed) {
+      // Ambil ulang urutan & visibilitas kategori terbaru dari admin web.
+      _loadCategories(silent: true);
+    }
   }
 
   Future<void> _loadAppConfig() async {
@@ -77,40 +108,62 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _loadCategories() async {
-    setState(() {
-      _isLoadingCategories = true;
-      _categoryLoadFailed = false;
-    });
+  Future<void> _loadCategories({bool silent = false}) async {
+    if (silent && _isRefreshingCategories) return;
+    if (!silent) {
+      setState(() {
+        _isLoadingCategories = true;
+        _categoryLoadFailed = false;
+      });
+    }
 
+    _isRefreshingCategories = silent;
     try {
       final categories = await _categoryService.getCategories();
       if (!mounted) return;
+      final activeCategories = categories
+          .where((category) => category.isActive)
+          .toList();
+      final unchanged = silent && _sameCategoryOrder(activeCategories);
+      if (unchanged && !_isLoadingCategories && !_categoryLoadFailed) {
+        return;
+      }
       setState(() {
         // Kategori yang dinonaktifkan lewat admin tidak boleh tampil ke user.
-        _categories = categories
-            .where((category) => category.isActive)
-            .toList();
+        if (!unchanged) _categories = activeCategories;
         _isLoadingCategories = false;
+        _categoryLoadFailed = false;
       });
     } catch (e) {
       debugPrint('Gagal memuat kategori di halaman landing: $e');
       if (!mounted) return;
-      setState(() {
-        _isLoadingCategories = false;
-        _categoryLoadFailed = true;
-      });
+      if (!silent) {
+        setState(() {
+          _isLoadingCategories = false;
+          _categoryLoadFailed = true;
+        });
+      }
+    } finally {
+      _isRefreshingCategories = false;
     }
   }
 
-  /// Menu Indonesia dapat disembunyikan lewat Pengaturan di web admin.
-  /// Kategori lain tetap mengikuti status aktifnya masing-masing.
-  bool _isCategoryMenuVisible(CategoryModel category) {
-    if (!category.isMenuCategory) {
-      return true;
+  bool _sameCategoryOrder(List<CategoryModel> next) {
+    if (next.length != _categories.length) return false;
+    for (var i = 0; i < next.length; i++) {
+      final a = next[i];
+      final b = _categories[i];
+      if (a.songcategoryid != b.songcategoryid ||
+          a.songcategoryname != b.songcategoryname ||
+          a.menuLayout != b.menuLayout ||
+          a.icon != b.icon ||
+          a.iconImage != b.iconImage ||
+          a.iconUrl != b.iconUrl ||
+          a.isActive != b.isActive) {
+        return false;
+      }
     }
-
-    return _appConfig?.isIndonesiaMenuActive ?? true;
+    return true;
   }
 
   void _navigateToMain(
@@ -132,23 +185,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _openMusic(BuildContext context, {int? categoryId}) {
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => MusicScreen(
-          musicService: widget.musicService,
-          applicationService: widget.applicationService,
-          initialCategoryFilter: categoryId,
-        ),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        transitionDuration: const Duration(milliseconds: 300),
-      ),
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
@@ -188,6 +224,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
 
                   Expanded(
+                    key: const ValueKey('landing_main_scroll'),
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: 24.0),
                       child: Column(
@@ -243,7 +280,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 SizedBox(height: isCompactHeight ? 8 : 10),
-                                _buildSelectionRow(context),
+                                _buildSelectionRow(
+                                  context,
+                                  availableWidth: constraints.maxWidth - 48,
+                                ),
                                 if (_categoryLoadFailed &&
                                     !_isLoadingCategories &&
                                     _categories.isEmpty)
@@ -347,7 +387,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildSelectionRow(BuildContext context) {
+  Widget _buildSelectionRow(
+    BuildContext context, {
+    required double availableWidth,
+  }) {
     if (_isLoadingCategories) {
       return const SizedBox(
         height: 110,
@@ -364,94 +407,49 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
 
-    // Menu Musik & Lirik dapat disembunyikan lewat Pengaturan di web admin.
-    // Selama konfigurasi belum termuat, menu tetap ditampilkan.
-    final showMusikMenu = _appConfig?.isMusikMenuActive ?? true;
-    final showLyricMenu = _appConfig?.isLyricMenuActive ?? true;
-
-    final indonesiaIndex = _categories.indexWhere(
-      (category) => category.isMenuCategory,
-    );
-    final showIndonesiaMenu =
-        indonesiaIndex >= 0 &&
-        _isCategoryMenuVisible(_categories[indonesiaIndex]);
-
-    final menuTiles = <Widget>[
-      if (showIndonesiaMenu) _buildCategoryTile(context, indonesiaIndex),
-      if (showMusikMenu)
-        _IconOptionTile(
-          key: const ValueKey('landing_menu_music'),
-          icon: Icons.library_music_rounded,
-          color: const Color(0xFF7C4DFF),
-          label: _appConfig?.musikMenuLabel ?? 'Menu Musik',
-          selected: false,
-          labelMaxLines: 2,
-          onTap: () => _openMusic(context),
-        ),
-      if (showLyricMenu)
-        _IconOptionTile(
-          key: const ValueKey('landing_mode_text_only'),
-          icon: Icons.text_snippet_rounded,
-          color: const Color(0xFFFB8C00),
-          label: _appConfig?.lyricMenuLabel ?? 'Menu Lirik',
-          selected: false,
-          labelMaxLines: 2,
-          onTap: () {
-            _navigateToMain(context, displayMode: DisplayMode.textOnly);
-          },
-        ),
-    ];
-
+    // Semua kategori aktif dari API ditampilkan langsung; visibilitas sudah
+    // diatur lewat status aktif kategori di admin web.
     final categoryTiles = <Widget>[
       for (var index = 0; index < _categories.length; index++)
-        if (index != indonesiaIndex &&
-            _isCategoryMenuVisible(_categories[index]))
-          _buildCategoryTile(context, index),
+        _buildCategoryTile(context, index),
     ];
 
     // Menu mengisi baris lebih dulu, lalu kategori melanjutkan di baris yang
     // sama bila masih ada slot kosong. Semuanya dalam satu grid 3 kolom.
-    final allTiles = <Widget>[...menuTiles, ...categoryTiles];
+    final allTiles = categoryTiles;
 
     if (allTiles.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    return _buildThreeColumnGrid(allTiles);
+    return _buildThreeColumnGrid(allTiles, availableWidth);
   }
 
   /// Grid 3 kolom tetap, rata kiri. Item yang tidak dirender tidak menggeser
   /// posisi kolom item lain.
-  Widget _buildThreeColumnGrid(List<Widget> tiles) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const spacing = 12.0;
-        const columns = 3;
-        final itemWidth =
-            ((constraints.maxWidth - spacing * (columns - 1)) / columns)
-                .floorToDouble();
+  Widget _buildThreeColumnGrid(List<Widget> tiles, double availableWidth) {
+    const spacing = 12.0;
+    const columns = 3;
+    final itemWidth = ((availableWidth - spacing * (columns - 1)) / columns)
+        .floorToDouble();
 
-        return Wrap(
-          spacing: spacing,
-          runSpacing: 14,
-          children: [
-            for (final tile in tiles)
-              SizedBox(
-                width: itemWidth,
-                child: Center(child: tile),
-              ),
-          ],
-        );
-      },
+    return Wrap(
+      spacing: spacing,
+      runSpacing: 14,
+      children: [
+        for (final tile in tiles)
+          SizedBox(
+            width: itemWidth,
+            child: Center(child: tile),
+          ),
+      ],
     );
   }
 
   Widget _buildCategoryTile(BuildContext context, int index) {
     final category = _categories[index];
     final spec = categoryIconSpec(category, index);
-    final label = category.isMenuCategory
-        ? (_appConfig?.indonesiaMenuLabel ?? category.name)
-        : category.name;
+    final label = category.name;
 
     return _IconOptionTile(
       key: ValueKey('landing_category_${category.songcategoryid}'),
@@ -462,16 +460,9 @@ class _LoginScreenState extends State<LoginScreen> {
       selected: false,
       labelMaxLines: 4,
       onTap: () {
-        final categoryId = category.songcategoryid;
-
-        if (category.isMusikLirikLayout) {
-          _openMusic(context, categoryId: categoryId);
-          return;
-        }
-
         _navigateToMain(
           context,
-          categoryId: categoryId,
+          categoryId: category.songcategoryid,
           displayMode: category.isLirikLayout
               ? DisplayMode.textOnly
               : DisplayMode.normal,

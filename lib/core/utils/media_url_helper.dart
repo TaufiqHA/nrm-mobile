@@ -45,6 +45,12 @@ class MediaUrlHelper {
       return value;
     }
 
+    if (value.startsWith('/api/') || value == '/api') {
+      return '$apiOrigin$value';
+    }
+    if (value.startsWith('api/')) {
+      return '$apiOrigin/$value';
+    }
     if (value.startsWith('/storage/')) {
       return '$apiOrigin$value';
     }
@@ -66,6 +72,9 @@ class MediaUrlHelper {
     final value = (raw ?? '').trim().toLowerCase();
     if (value.isEmpty) return false;
     final path = Uri.tryParse(value)?.path ?? value;
+    if (RegExp(r'/api/tracks/\d+/video/?$').hasMatch(path)) {
+      return true;
+    }
     return path.endsWith('.mp4') ||
         path.endsWith('.m4v') ||
         path.endsWith('.mov') ||
@@ -78,6 +87,9 @@ class MediaUrlHelper {
     final value = (raw ?? '').trim().toLowerCase();
     if (value.isEmpty) return false;
     final path = Uri.tryParse(value)?.path ?? value;
+    if (RegExp(r'/api/(tracks|music)/\d+/stream/?$').hasMatch(path)) {
+      return true;
+    }
     return path.endsWith('.mp3') ||
         path.endsWith('.m4a') ||
         path.endsWith('.aac') ||

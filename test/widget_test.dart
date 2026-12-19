@@ -38,7 +38,7 @@ void main() {
     },
   );
 
-  testWidgets('Landing screen shows the Musik menu entry', (
+  testWidgets('Landing screen no longer shows the old Musik menu entry', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(800, 1000);
@@ -51,8 +51,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('landing_menu_music')), findsOneWidget);
-    expect(find.text('Menu Musik'), findsOneWidget);
+    expect(find.byKey(const ValueKey('landing_menu_music')), findsNothing);
+    expect(find.text('Menu Musik'), findsNothing);
+    expect(find.byKey(const ValueKey('landing_category_1')), findsOneWidget);
   });
 
   testWidgets(

@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -34,10 +35,7 @@ void main() {
                 'songcategory': 1,
                 'songnada': 'Pria',
                 'songduration': '4:30',
-                'category': {
-                  'songcategoryid': 1,
-                  'songcategoryname': 'Pop',
-                }
+                'category': {'songcategoryid': 1, 'songcategoryname': 'Pop'},
               },
               {
                 'songid': 2,
@@ -47,12 +45,9 @@ void main() {
                 'songcategory': 1,
                 'songnada': 'Pria',
                 'songduration': '4:02',
-                'category': {
-                  'songcategoryid': 1,
-                  'songcategoryname': 'Pop',
-                }
+                'category': {'songcategoryid': 1, 'songcategoryname': 'Pop'},
               },
-            ]
+            ],
           }),
           200,
           headers: {'content-type': 'application/json'},
@@ -90,7 +85,7 @@ void main() {
                 'songurl': 'https://example.com/separuh-nafas.mp4',
                 'songcategory': 1,
               },
-            ]
+            ],
           }),
           200,
           headers: {'content-type': 'application/json'},
@@ -137,11 +132,8 @@ void main() {
               'songsinger': 'Dewa 19',
               'songurl': 'https://example.com/separuh-nafas.mp4',
               'songcategory': 1,
-              'category': {
-                'songcategoryid': 1,
-                'songcategoryname': 'Pop',
-              }
-            }
+              'category': {'songcategoryid': 1, 'songcategoryname': 'Pop'},
+            },
           }),
           200,
           headers: {'content-type': 'application/json'},
@@ -177,68 +169,70 @@ void main() {
 
       expect(
         () => service.getSong(999),
-        throwsA(predicate((e) => e.toString().contains('Lagu tidak ditemukan'))),
+        throwsA(
+          predicate((e) => e.toString().contains('Lagu tidak ditemukan')),
+        ),
       );
     });
   });
 
   group('ApiSongService createSong Tests', () {
-    test('createSong sends POST with Bearer token and returns created song', () async {
-      await storageService.saveToken('admin_token_xyz');
+    test(
+      'createSong sends POST with Bearer token and returns created song',
+      () async {
+        await storageService.saveToken('admin_token_xyz');
 
-      final mockClient = MockClient((request) async {
-        expect(request.url.path, '/api/songs');
-        expect(request.method, 'POST');
-        expect(request.headers['Authorization'], 'Bearer admin_token_xyz');
+        final mockClient = MockClient((request) async {
+          expect(request.url.path, '/api/songs');
+          expect(request.method, 'POST');
+          expect(request.headers['Authorization'], 'Bearer admin_token_xyz');
 
-        final body = jsonDecode(request.body);
-        expect(body['songtitle'], 'Hati-Hati di Jalan');
-        expect(body['songsinger'], 'Tulus');
-        expect(body['songcategory'], 1);
-        expect(body['songnada'], 'Pria');
+          final body = jsonDecode(request.body);
+          expect(body['songtitle'], 'Hati-Hati di Jalan');
+          expect(body['songsinger'], 'Tulus');
+          expect(body['songcategory'], 1);
+          expect(body['songnada'], 'Pria');
 
-        return http.Response(
-          jsonEncode({
-            'message': 'Song created successfully',
-            'data': {
-              'songid': 10,
-              'songtitle': 'Hati-Hati di Jalan',
-              'songsinger': 'Tulus',
-              'songurl': 'https://example.com/hati-hati.mp4',
-              'songcategory': 1,
-              'songnada': 'Pria',
-              'songduration': '4:02',
-              'category': {
-                'songcategoryid': 1,
-                'songcategoryname': 'Pop',
-              }
-            }
-          }),
-          201,
-          headers: {'content-type': 'application/json'},
+          return http.Response(
+            jsonEncode({
+              'message': 'Song created successfully',
+              'data': {
+                'songid': 10,
+                'songtitle': 'Hati-Hati di Jalan',
+                'songsinger': 'Tulus',
+                'songurl': 'https://example.com/hati-hati.mp4',
+                'songcategory': 1,
+                'songnada': 'Pria',
+                'songduration': '4:02',
+                'category': {'songcategoryid': 1, 'songcategoryname': 'Pop'},
+              },
+            }),
+            201,
+            headers: {'content-type': 'application/json'},
+          );
+        });
+
+        final service = ApiSongService(
+          client: mockClient,
+          storageService: storageService,
+          baseUrl: 'http://127.0.0.1:8000/api',
         );
-      });
 
-      final service = ApiSongService(
-        client: mockClient,
-        storageService: storageService,
-        baseUrl: 'http://127.0.0.1:8000/api',
-      );
+        final created = await service.createSong(
+          songtitle: 'Hati-Hati di Jalan',
+          songsinger: 'Tulus',
+          songurl: 'https://example.com/hati-hati.mp4',
+          songcategory: 1,
+          songnada: 'Pria',
+          songduration: '4:02',
+        );
 
-      final created = await service.createSong(
-        songtitle: 'Hati-Hati di Jalan',
-        songsinger: 'Tulus',
-        songurl: 'https://example.com/hati-hati.mp4',
-        songcategory: 1,
-        songnada: 'Pria',
-        songduration: '4:02',
-      );
-
-      expect(created.songid, 10);
-      expect(created.songtitle, 'Hati-Hati di Jalan');
-      expect(created.songsinger, 'Tulus');
-      expect(created.category?.name, 'Pop');
-    });
+        expect(created.songid, 10);
+        expect(created.songtitle, 'Hati-Hati di Jalan');
+        expect(created.songsinger, 'Tulus');
+        expect(created.category?.name, 'Pop');
+      },
+    );
 
     test('createSong throws on 422 validation error', () async {
       await storageService.saveToken('admin_token_xyz');
@@ -248,8 +242,8 @@ void main() {
           jsonEncode({
             'message': 'The songcategory field is required.',
             'errors': {
-              'songcategory': ['The selected songcategory is invalid.']
-            }
+              'songcategory': ['The selected songcategory is invalid.'],
+            },
           }),
           422,
           headers: {'content-type': 'application/json'},
@@ -269,57 +263,65 @@ void main() {
           songurl: 'https://example.com/song.mp3',
           songcategory: 999,
         ),
-        throwsA(predicate((e) => e.toString().contains('The selected songcategory is invalid'))),
+        throwsA(
+          predicate(
+            (e) =>
+                e.toString().contains('The selected songcategory is invalid'),
+          ),
+        ),
       );
     });
   });
 
   group('ApiSongService updateSong Tests', () {
-    test('updateSong sends PUT with Bearer token and returns updated song', () async {
-      await storageService.saveToken('admin_token_xyz');
+    test(
+      'updateSong sends PUT with Bearer token and returns updated song',
+      () async {
+        await storageService.saveToken('admin_token_xyz');
 
-      final mockClient = MockClient((request) async {
-        expect(request.url.path, '/api/songs/10');
-        expect(request.method, 'PUT');
-        expect(request.headers['Authorization'], 'Bearer admin_token_xyz');
+        final mockClient = MockClient((request) async {
+          expect(request.url.path, '/api/songs/10');
+          expect(request.method, 'PUT');
+          expect(request.headers['Authorization'], 'Bearer admin_token_xyz');
 
-        final body = jsonDecode(request.body);
-        expect(body['songtitle'], 'Hati-Hati di Jalan (Remix)');
+          final body = jsonDecode(request.body);
+          expect(body['songtitle'], 'Hati-Hati di Jalan (Remix)');
 
-        return http.Response(
-          jsonEncode({
-            'message': 'Song updated successfully',
-            'data': {
-              'songid': 10,
-              'songtitle': 'Hati-Hati di Jalan (Remix)',
-              'songsinger': 'Tulus',
-              'songurl': 'https://example.com/hati-hati.mp4',
-              'songcategory': 1,
-            }
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
+          return http.Response(
+            jsonEncode({
+              'message': 'Song updated successfully',
+              'data': {
+                'songid': 10,
+                'songtitle': 'Hati-Hati di Jalan (Remix)',
+                'songsinger': 'Tulus',
+                'songurl': 'https://example.com/hati-hati.mp4',
+                'songcategory': 1,
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        });
+
+        final service = ApiSongService(
+          client: mockClient,
+          storageService: storageService,
+          baseUrl: 'http://127.0.0.1:8000/api',
         );
-      });
 
-      final service = ApiSongService(
-        client: mockClient,
-        storageService: storageService,
-        baseUrl: 'http://127.0.0.1:8000/api',
-      );
+        const songToUpdate = SongModel(
+          songid: 10,
+          songtitle: 'Hati-Hati di Jalan (Remix)',
+          songsinger: 'Tulus',
+          songurl: 'https://example.com/hati-hati.mp4',
+          songcategory: 1,
+        );
 
-      const songToUpdate = SongModel(
-        songid: 10,
-        songtitle: 'Hati-Hati di Jalan (Remix)',
-        songsinger: 'Tulus',
-        songurl: 'https://example.com/hati-hati.mp4',
-        songcategory: 1,
-      );
-
-      final updated = await service.updateSong(songToUpdate);
-      expect(updated.songid, 10);
-      expect(updated.songtitle, 'Hati-Hati di Jalan (Remix)');
-    });
+        final updated = await service.updateSong(songToUpdate);
+        expect(updated.songid, 10);
+        expect(updated.songtitle, 'Hati-Hati di Jalan (Remix)');
+      },
+    );
 
     test('updateSong throws on 404 not found', () async {
       await storageService.saveToken('admin_token_xyz');
@@ -348,36 +350,41 @@ void main() {
 
       expect(
         () => service.updateSong(nonExistent),
-        throwsA(predicate((e) => e.toString().contains('Lagu tidak ditemukan'))),
+        throwsA(
+          predicate((e) => e.toString().contains('Lagu tidak ditemukan')),
+        ),
       );
     });
   });
 
   group('ApiSongService deleteSong Tests', () {
-    test('deleteSong sends DELETE with Bearer token and returns true', () async {
-      await storageService.saveToken('admin_token_xyz');
+    test(
+      'deleteSong sends DELETE with Bearer token and returns true',
+      () async {
+        await storageService.saveToken('admin_token_xyz');
 
-      final mockClient = MockClient((request) async {
-        expect(request.url.path, '/api/songs/10');
-        expect(request.method, 'DELETE');
-        expect(request.headers['Authorization'], 'Bearer admin_token_xyz');
+        final mockClient = MockClient((request) async {
+          expect(request.url.path, '/api/songs/10');
+          expect(request.method, 'DELETE');
+          expect(request.headers['Authorization'], 'Bearer admin_token_xyz');
 
-        return http.Response(
-          jsonEncode({'message': 'Song deleted successfully'}),
-          200,
-          headers: {'content-type': 'application/json'},
+          return http.Response(
+            jsonEncode({'message': 'Song deleted successfully'}),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        });
+
+        final service = ApiSongService(
+          client: mockClient,
+          storageService: storageService,
+          baseUrl: 'http://127.0.0.1:8000/api',
         );
-      });
 
-      final service = ApiSongService(
-        client: mockClient,
-        storageService: storageService,
-        baseUrl: 'http://127.0.0.1:8000/api',
-      );
-
-      final result = await service.deleteSong(10);
-      expect(result, isTrue);
-    });
+        final result = await service.deleteSong(10);
+        expect(result, isTrue);
+      },
+    );
 
     test('deleteSong throws on 404 not found', () async {
       await storageService.saveToken('admin_token_xyz');
@@ -398,7 +405,9 @@ void main() {
 
       expect(
         () => service.deleteSong(999),
-        throwsA(predicate((e) => e.toString().contains('Lagu tidak ditemukan'))),
+        throwsA(
+          predicate((e) => e.toString().contains('Lagu tidak ditemukan')),
+        ),
       );
     });
   });

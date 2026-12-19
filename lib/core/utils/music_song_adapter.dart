@@ -8,7 +8,7 @@ extension MusicSongAdapter on MusicModel {
     return SongModel(
       songid: musicid,
       songtitle: musictitle,
-      songsinger: musicartist ?? 'NRM',
+      songsinger: (musicartist ?? '').trim(),
       songurl: streamUrl ?? '',
       songcategory: songcategory ?? 0,
       songlyric: songlyric,

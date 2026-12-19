@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/song_sort_helper.dart';
 import '../../../models/category_model.dart';
@@ -80,11 +81,13 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
   List<SongModel> get _filteredSongs {
     final query = _searchController.text.trim().toLowerCase();
     final matches = widget.songs.where((song) {
-      final matchesQuery = query.isEmpty ||
+      final matchesQuery =
+          query.isEmpty ||
           song.songtitle.toLowerCase().contains(query) ||
           song.songsinger.toLowerCase().contains(query);
 
-      final matchesCategory = _selectedCategoryFilter == null ||
+      final matchesCategory =
+          _selectedCategoryFilter == null ||
           song.belongsToCategory(_selectedCategoryFilter!);
 
       return matchesQuery && matchesCategory;
@@ -110,7 +113,9 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: AppColors.cardGlassBorder, width: 1)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.cardGlassBorder, width: 1),
+              ),
             ),
             child: Row(
               children: [
@@ -142,7 +147,9 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                           Icon(
                             Icons.library_music_rounded,
                             size: 16,
-                            color: _activeTab == 0 ? Colors.white : AppColors.textMuted,
+                            color: _activeTab == 0
+                                ? Colors.white
+                                : AppColors.textMuted,
                           ),
                           const SizedBox(width: 6),
                           Flexible(
@@ -152,8 +159,12 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                               maxLines: 1,
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: _activeTab == 0 ? FontWeight.bold : FontWeight.w500,
-                                color: _activeTab == 0 ? Colors.white : AppColors.textMuted,
+                                fontWeight: _activeTab == 0
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                                color: _activeTab == 0
+                                    ? Colors.white
+                                    : AppColors.textMuted,
                               ),
                             ),
                           ),
@@ -192,7 +203,9 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                           Icon(
                             Icons.queue_music_rounded,
                             size: 16,
-                            color: _activeTab == 1 ? Colors.white : AppColors.textMuted,
+                            color: _activeTab == 1
+                                ? Colors.white
+                                : AppColors.textMuted,
                           ),
                           const SizedBox(width: 6),
                           Flexible(
@@ -202,8 +215,12 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                               maxLines: 1,
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: _activeTab == 1 ? FontWeight.bold : FontWeight.w500,
-                                color: _activeTab == 1 ? Colors.white : AppColors.textMuted,
+                                fontWeight: _activeTab == 1
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                                color: _activeTab == 1
+                                    ? Colors.white
+                                    : AppColors.textMuted,
                               ),
                             ),
                           ),
@@ -244,28 +261,49 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Cari lagu...',
-                    hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                    prefixIcon: const Icon(Icons.search_rounded, color: AppColors.accentSky, size: 18),
+                    hintStyle: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 12,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.accentSky,
+                      size: 18,
+                    ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: AppColors.textMuted,
+                              size: 16,
+                            ),
                             onPressed: () => _searchController.clear(),
                           )
                         : null,
                     filled: true,
                     fillColor: AppColors.inputBackground,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 0,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.cardGlassBorder),
+                      borderSide: const BorderSide(
+                        color: AppColors.cardGlassBorder,
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.cardGlassBorder),
+                      borderSide: const BorderSide(
+                        color: AppColors.cardGlassBorder,
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.accentCyan, width: 1.2),
+                      borderSide: const BorderSide(
+                        color: AppColors.accentCyan,
+                        width: 1.2,
+                      ),
                     ),
                   ),
                 ),
@@ -292,8 +330,12 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                       backgroundColor: AppColors.cardGlass,
                       labelStyle: TextStyle(
                         fontSize: 11,
-                        fontWeight: _selectedCategoryFilter == null ? FontWeight.bold : FontWeight.normal,
-                        color: _selectedCategoryFilter == null ? Colors.white : AppColors.textMuted,
+                        fontWeight: _selectedCategoryFilter == null
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: _selectedCategoryFilter == null
+                            ? Colors.white
+                            : AppColors.textMuted,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -322,8 +364,12 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                           backgroundColor: AppColors.cardGlass,
                           labelStyle: TextStyle(
                             fontSize: 11,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            color: isSelected ? Colors.white : AppColors.textMuted,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                            color: isSelected
+                                ? Colors.white
+                                : AppColors.textMuted,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
@@ -350,176 +396,201 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
           child: widget.isLoading
               ? const Center(
                   child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.accentCyan),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.accentCyan,
+                    ),
                   ),
                 )
               : filtered.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.music_off_rounded,
-                            size: 40,
-                            color: AppColors.accentLight.withValues(alpha: 0.3),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Lagu tidak ditemukan',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.accentLight,
-                            ),
-                          ),
-                        ],
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.music_off_rounded,
+                        size: 40,
+                        color: AppColors.accentLight.withValues(alpha: 0.3),
                       ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: widget.onRefresh ?? () async {},
-                      color: AppColors.accentCyan,
-                      backgroundColor: AppColors.surfaceDark,
-                      child: ListView.separated(
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Lagu tidak ditemukan',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.accentLight,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: widget.onRefresh ?? () async {},
+                  color: AppColors.accentCyan,
+                  backgroundColor: AppColors.surfaceDark,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(12),
+                    itemCount: filtered.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final song = filtered[index];
+                      final isCurrentlyPlaying =
+                          widget.currentPlayingSong?.songid == song.songid;
+                      final isQueued = widget.queue.any(
+                        (queued) => queued.songid == song.songid,
+                      );
+
+                      return Container(
                         padding: const EdgeInsets.all(12),
-                        itemCount: filtered.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final song = filtered[index];
-                          final isCurrentlyPlaying = widget.currentPlayingSong?.songid == song.songid;
-                          final isQueued = widget.queue.any((queued) => queued.songid == song.songid);
+                        decoration: BoxDecoration(
+                          color: isCurrentlyPlaying
+                              ? AppColors.primaryElectric.withValues(
+                                  alpha: 0.25,
+                                )
+                              : AppColors.cardGlass,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isCurrentlyPlaying
+                                ? AppColors.accentCyan
+                                : AppColors.cardGlassBorder,
+                            width: isCurrentlyPlaying ? 1.4 : 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            // Title & Details
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    song.songtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: isCurrentlyPlaying
+                                          ? AppColors.accentCyan
+                                          : Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    song.songNumber != null
+                                        ? 'No. ${song.songNumber}'
+                                        : song.songsinger,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
 
-                          return Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isCurrentlyPlaying
-                                  ? AppColors.primaryElectric.withValues(alpha: 0.25)
-                                  : AppColors.cardGlass,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isCurrentlyPlaying
-                                    ? AppColors.accentCyan
-                                    : AppColors.cardGlassBorder,
-                                width: isCurrentlyPlaying ? 1.4 : 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                // Title & Details
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                  // Badge Nada
+                                  Wrap(
+                                    spacing: 4,
+                                    runSpacing: 2,
                                     children: [
-                                      Text(
-                                        song.songtitle,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                          color: isCurrentlyPlaying ? AppColors.accentCyan : Colors.white,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        song.songsinger,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.textMuted,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-
-                                      // Badge Nada
-                                      Wrap(
-                                        spacing: 4,
-                                        runSpacing: 2,
-                                        children: [
-                                          if (song.songduration != null && song.songduration!.isNotEmpty)
-                                            Padding(
-                                              padding: const EdgeInsets.only(left: 2.0),
-                                              child: Text(
-                                                song.songduration!,
-                                                style: const TextStyle(
-                                                  fontSize: 10,
-                                                  color: AppColors.textMuted,
-                                                ),
-                                              ),
+                                      if (song.songduration != null &&
+                                          song.songduration!.isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 2.0,
+                                          ),
+                                          child: Text(
+                                            song.songduration!,
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              color: AppColors.textMuted,
                                             ),
-                                        ],
-                                      ),
+                                          ),
+                                        ),
                                     ],
                                   ),
-                                ),
-
-                                const SizedBox(width: 8),
-
-                                // Action 1: Add to Queue button
-                                IconButton(
-                                  onPressed: isQueued
-                                      ? null
-                                      : () {
-                                          widget.onAddToQueue(song);
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text('"${song.songtitle}" ditambahkan ke antrean'),
-                                              behavior: SnackBarBehavior.floating,
-                                              duration: const Duration(seconds: 1),
-                                              backgroundColor: AppColors.primaryElectric,
-                                            ),
-                                          );
-                                        },
-                                  tooltip: isQueued ? 'Sudah di Antrean' : 'Tambah ke Antrean',
-                                  visualDensity: VisualDensity.compact,
-                                  icon: Icon(
-                                    isQueued
-                                        ? Icons.check_circle_rounded
-                                        : Icons.playlist_add_rounded,
-                                    color: isQueued
-                                        ? const Color(0xFF34D399)
-                                        : AppColors.accentSky,
-                                    size: 22,
-                                  ),
-                                ),
-
-                                // Action 2: Putar Sekarang Button
-                                ElevatedButton.icon(
-                                  onPressed: () => widget.onPlaySong(song),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: isCurrentlyPlaying
-                                        ? AppColors.primaryElectric
-                                        : AppColors.primaryRoyal,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                    visualDensity: VisualDensity.compact,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                  icon: Icon(
-                                    isCurrentlyPlaying
-                                        ? Icons.refresh_rounded
-                                        : Icons.play_arrow_rounded,
-                                    size: 16,
-                                    color: Colors.white,
-                                  ),
-                                  label: Text(
-                                    isCurrentlyPlaying ? 'Putar Ulang' : 'Putar',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          );
-                        },
-                      ),
-                    ),
+
+                            const SizedBox(width: 8),
+
+                            // Action 1: Add to Queue button
+                            IconButton(
+                              onPressed: isQueued
+                                  ? null
+                                  : () {
+                                      widget.onAddToQueue(song);
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            '"${song.songtitle}" ditambahkan ke antrean',
+                                          ),
+                                          behavior: SnackBarBehavior.floating,
+                                          duration: const Duration(seconds: 1),
+                                          backgroundColor:
+                                              AppColors.primaryElectric,
+                                        ),
+                                      );
+                                    },
+                              tooltip: isQueued
+                                  ? 'Sudah di Antrean'
+                                  : 'Tambah ke Antrean',
+                              visualDensity: VisualDensity.compact,
+                              icon: Icon(
+                                isQueued
+                                    ? Icons.check_circle_rounded
+                                    : Icons.playlist_add_rounded,
+                                color: isQueued
+                                    ? const Color(0xFF34D399)
+                                    : AppColors.accentSky,
+                                size: 22,
+                              ),
+                            ),
+
+                            // Action 2: Putar Sekarang Button
+                            ElevatedButton.icon(
+                              onPressed: () => widget.onPlaySong(song),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: isCurrentlyPlaying
+                                    ? AppColors.primaryElectric
+                                    : AppColors.primaryRoyal,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                elevation: 0,
+                              ),
+                              icon: Icon(
+                                isCurrentlyPlaying
+                                    ? Icons.refresh_rounded
+                                    : Icons.play_arrow_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                              label: Text(
+                                isCurrentlyPlaying ? 'Putar Ulang' : 'Putar',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
         ),
       ],
     );
@@ -553,10 +624,7 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
               const Text(
                 'Pilih lagu dari Katalog Lagu dan tekan tombol (+) antre untuk menambahkan lagu berikutnya.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
               ),
             ],
           ),
@@ -587,10 +655,17 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                 TextButton.icon(
                   onPressed: widget.onClearQueue,
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     visualDensity: VisualDensity.compact,
                   ),
-                  icon: const Icon(Icons.delete_sweep_rounded, size: 16, color: AppColors.error),
+                  icon: const Icon(
+                    Icons.delete_sweep_rounded,
+                    size: 16,
+                    color: AppColors.error,
+                  ),
                   label: const Text(
                     'Kosongkan',
                     style: TextStyle(
@@ -620,7 +695,10 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                 decoration: BoxDecoration(
                   color: AppColors.cardGlass,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardGlassBorder, width: 0.8),
+                  border: Border.all(
+                    color: AppColors.cardGlassBorder,
+                    width: 0.8,
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -629,7 +707,9 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryElectric.withValues(alpha: 0.25),
+                        color: AppColors.primaryElectric.withValues(
+                          alpha: 0.25,
+                        ),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Center(
@@ -662,7 +742,9 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            song.songsinger,
+                            song.songNumber != null
+                                ? 'No. ${song.songNumber}'
+                                : song.songsinger,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -676,7 +758,11 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
 
                     // Play Now button
                     IconButton(
-                      icon: const Icon(Icons.play_arrow_rounded, color: AppColors.accentCyan, size: 22),
+                      icon: const Icon(
+                        Icons.play_arrow_rounded,
+                        color: AppColors.accentCyan,
+                        size: 22,
+                      ),
                       tooltip: 'Putar Sekarang',
                       visualDensity: VisualDensity.compact,
                       onPressed: () {
@@ -687,7 +773,11 @@ class _SongSearchPanelState extends State<SongSearchPanel> {
 
                     // Remove from queue button
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: AppColors.error, size: 18),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
                       tooltip: 'Hapus dari Antrean',
                       visualDensity: VisualDensity.compact,
                       onPressed: () => widget.onRemoveFromQueue?.call(index),

@@ -163,6 +163,8 @@ class _UserMainLayoutState extends State<UserMainLayout>
       ValueNotifier<Duration>(Duration.zero);
   Duration _totalDuration = const Duration(minutes: 3, seconds: 30);
   Timer? _playbackTimer;
+  Timer? _mediaFallbackTimer;
+  static const Duration _mediaFallbackTimeout = Duration(seconds: 8);
 
   // Pemutar media tersimpan (video MP4 + nada/tempo) dan fallback YouTube.
   late final KaraokeMediaController _mediaController;
@@ -185,11 +187,19 @@ class _UserMainLayoutState extends State<UserMainLayout>
 
   void _handleMediaPosition() {
     if (!mounted) return;
-    _updateCurrentPosition(_mediaController.positionNotifier.value);
+    final position = _mediaController.positionNotifier.value;
+    if (position > Duration.zero) {
+      _cancelMediaFallbackTimer();
+    }
+    _updateCurrentPosition(position);
   }
 
   void _handleMediaPlayingChanged(bool playing) {
-    if (!mounted || _isCasting || !_isMediaActive || playing == _isPlaying) {
+    if (!mounted) return;
+    if (playing) {
+      _cancelMediaFallbackTimer();
+    }
+    if (_isCasting || !_isMediaActive || playing == _isPlaying) {
       return;
     }
     final isRecentManualAction =
@@ -208,12 +218,60 @@ class _UserMainLayoutState extends State<UserMainLayout>
 
   void _handleMediaError(String message) {
     if (!mounted) return;
+    if (_tryFallbackToYoutube()) return;
     setState(() {
       _mediaError = message;
       if (!_isCasting) {
         _isPlaying = false;
       }
     });
+  }
+
+  void _cancelMediaFallbackTimer() {
+    _mediaFallbackTimer?.cancel();
+    _mediaFallbackTimer = null;
+  }
+
+  void _scheduleMediaFallback(SongModel song) {
+    if (widget.isTestMode || _isTextOnly) return;
+    final videoId = YoutubeHelper.extractVideoId(song.songyoutubeurl);
+    if (videoId == null) return;
+
+    _cancelMediaFallbackTimer();
+    _mediaFallbackTimer = Timer(_mediaFallbackTimeout, () {
+      if (!mounted || _currentSong?.songid != song.songid) return;
+      _tryFallbackToYoutube();
+    });
+  }
+
+  /// Bila media lokal lambat/error, lanjutkan lagu lewat YouTube agar tidak
+  /// tertahan di status loading.
+  bool _tryFallbackToYoutube() {
+    if (!mounted ||
+        widget.isTestMode ||
+        _isTextOnly ||
+        !_isMediaActive ||
+        _isMusikLirikNotCategory) {
+      return false;
+    }
+    final song = _currentSong;
+    if (song == null) return false;
+    final videoId = YoutubeHelper.extractVideoId(song.songyoutubeurl);
+    if (videoId == null) return false;
+
+    _cancelMediaFallbackTimer();
+    _isMediaActive = false;
+    _mediaError = null;
+    unawaited(_mediaController.stop());
+    _stopPlaybackTimer();
+    _startYoutubePlayback(videoId, autoPlay: !_isCasting);
+    setState(() {
+      _isPlaying = !_isCasting;
+    });
+    if (!_isCasting) {
+      _startPlaybackTimer();
+    }
+    return true;
   }
 
   void _handleMediaSourceChanged() {
@@ -457,6 +515,7 @@ class _UserMainLayoutState extends State<UserMainLayout>
     _youtubeController?.close();
     _mediaController.positionNotifier.removeListener(_handleMediaPosition);
     _mediaController.dispose();
+    _cancelMediaFallbackTimer();
     _stopCastPositionTimer();
     _stopPlaybackTimer();
     _currentPositionNotifier.dispose();
@@ -554,7 +613,6 @@ class _UserMainLayoutState extends State<UserMainLayout>
       final songs = results[1] as List<SongModel>;
       final activeCategories = allCategories
           .where((category) => category.isActive)
-          .where(_isCategoryMenuVisible)
           .toList();
       final activeCategoryIds = activeCategories
           .map((category) => category.songcategoryid)
@@ -572,14 +630,12 @@ class _UserMainLayoutState extends State<UserMainLayout>
             final visibleSongs = songLoadFailed
                 ? _allSongs
                       .where(
-                        (song) =>
-                            song.belongsToAnyCategory(activeCategoryIds),
+                        (song) => song.belongsToAnyCategory(activeCategoryIds),
                       )
                       .toList()
                 : songs
                       .where(
-                        (song) =>
-                            song.belongsToAnyCategory(activeCategoryIds),
+                        (song) => song.belongsToAnyCategory(activeCategoryIds),
                       )
                       .toList();
             _allSongs = visibleSongs;
@@ -620,16 +676,6 @@ class _UserMainLayoutState extends State<UserMainLayout>
     } catch (e) {
       debugPrint('User layout app config load error: $e');
     }
-  }
-
-  /// Menu Indonesia dapat disembunyikan lewat Pengaturan di web admin.
-  /// Kategori lain tetap mengikuti status aktifnya masing-masing.
-  bool _isCategoryMenuVisible(CategoryModel category) {
-    if (!category.isMenuCategory) {
-      return true;
-    }
-
-    return _appConfig?.isIndonesiaMenuActive ?? true;
   }
 
   /// Menampilkan pop-up iklan gambar satu kali per layar: slot pop-up kategori
@@ -698,12 +744,16 @@ class _UserMainLayoutState extends State<UserMainLayout>
     );
     if (!mounted || _currentSong?.songid != song.songid) return;
     if (!loaded) {
+      _cancelMediaFallbackTimer();
+      if (_tryFallbackToYoutube()) return;
       setState(() {
         _mediaError = 'Media lagu tidak dapat dimuat.';
         if (!_isCasting) {
           _isPlaying = false;
         }
       });
+    } else {
+      _scheduleMediaFallback(song);
     }
   }
 
@@ -759,8 +809,28 @@ class _UserMainLayoutState extends State<UserMainLayout>
     );
   }
 
-  void _playSong(SongModel song) {
+  bool get _isMusikLirikNotCategory {
+    final categoryId = _initialCategoryFilter;
+    if (categoryId == null) return false;
+
+    for (final category in _categories) {
+      if (category.songcategoryid != categoryId) continue;
+      return category.name.toLowerCase().contains('musik lirik not');
+    }
+    return false;
+  }
+
+  /// Lagu Buku Merah punya media Musik Lirik Not terpisah dari Musik Lirik.
+  /// Saat diputar dari kategori Musik Lirik Not, gunakan media not tersebut.
+  SongModel _mediaSongForActiveCategory(SongModel song) {
+    if (!_isMusikLirikNotCategory) return song;
+    return song.asMusikLirikNotVersion();
+  }
+
+  void _playSong(SongModel sourceSong) {
+    final song = _mediaSongForActiveCategory(sourceSong);
     _lastManualActionTime = DateTime.now();
+    _cancelMediaFallbackTimer();
     _stopPlaybackTimer();
 
     final resolvedVideoUrl = MediaUrlHelper.resolve(song.songvideourl);
@@ -789,6 +859,7 @@ class _UserMainLayoutState extends State<UserMainLayout>
     if (useMediaKit) {
       _isMediaActive = true;
       _detachYoutubePlayback();
+      _scheduleMediaFallback(song);
       unawaited(
         _loadMedia(
           song,
@@ -797,6 +868,12 @@ class _UserMainLayoutState extends State<UserMainLayout>
           autoPlay: !casting,
         ),
       );
+    } else if (!_isTextOnly && _isMusikLirikNotCategory) {
+      // Kategori Musik Lirik Not tidak memakai tampilan pemutar YouTube.
+      // Tampilkan pemutar aplikasi dan tunggu media lokal hasil unduhan siap.
+      _isMediaActive = true;
+      _mediaError = 'Media Musik Lirik Not belum tersedia.';
+      unawaited(_mediaController.stop());
     } else {
       _isMediaActive = false;
       unawaited(_mediaController.stop());

@@ -46,6 +46,26 @@ void main() {
       expect(MediaUrlHelper.isDirectVideo('songs/1/audio.mp3'), isFalse);
       expect(MediaUrlHelper.resolve('   '), isNull);
     });
+
+    test('mendukung endpoint media track dari backend', () {
+      expect(
+        MediaUrlHelper.resolve('/api/tracks/5/video'),
+        'https://example.com/api/tracks/5/video',
+      );
+      expect(
+        MediaUrlHelper.resolve('https://example.com/api/tracks/5/stream'),
+        'https://example.com/api/tracks/5/stream',
+      );
+      expect(MediaUrlHelper.isDirectVideo('/api/tracks/5/video'), isTrue);
+      expect(
+        MediaUrlHelper.isDirectVideo('https://example.com/api/tracks/5/video'),
+        isTrue,
+      );
+      expect(MediaUrlHelper.isDirectAudio('/api/tracks/5/stream'), isTrue);
+      expect(MediaUrlHelper.isDirectAudio('/api/music/5/stream'), isTrue);
+      expect(MediaUrlHelper.isDirectVideo('/api/tracks/5/stream'), isFalse);
+      expect(MediaUrlHelper.isDirectAudio('/api/tracks/5/video'), isFalse);
+    });
   });
 
   group('SongModel media', () {

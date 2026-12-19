@@ -563,4 +563,32 @@ void main() {
     expect(service.calls, 2);
     expect(find.text('Playlist masih kosong'), findsOneWidget);
   });
+  testWidgets('music display shows real playback error and retry button', (
+    tester,
+  ) async {
+    var retried = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MusicPlayerDisplay(
+            music: const MusicModel(musicid: 3, musictitle: 'Testing musik'),
+            isPlaying: false,
+            hasLyrics: false,
+            errorMessage: 'Musik tidak dapat diputar: Failed to open stream',
+            onRetry: () => retried = true,
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.text('Musik tidak dapat diputar: Failed to open stream'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Coba lagi'));
+    expect(retried, isTrue);
+  });
+
 }
